@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LORE • Internet Archive Protocol</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+:root{
+    --bg:#050507;
+    --panel:rgba(18,18,25,0.72);
+    --purple:#b44cff;
+    --green:#5dffb7;
+    --text:#d6d6e7;
+    --danger:#ff4d6d;
+    --border:rgba(255,255,255,0.08);
+}
+
+body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Space Grotesk',sans-serif;
+    overflow-x:hidden;
+    min-height:100vh;
+    position:relative;
+}
+
+body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background:
+    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size:40px 40px;
+    pointer-events:none;
+    z-index:-1;
+}
+
+body::after{
+    content:"";
+    position:fixed;
+    inset:0;
+    background-image:url("https://www.transparenttextures.com/patterns/asfalt-dark.png");
+    opacity:0.05;
+    pointer-events:none;
+    z-index:-1;
+}
+
+.glow{
+    position:fixed;
+    width:500px;
+    height:500px;
+    border-radius:50%;
+    filter:blur(120px);
+    opacity:0.18;
+    z-index:-2;
+}
+
+.glow1{
+    background:var(--purple);
+    top:-150px;
+    left:-150px;
+}
+
+.glow2{
+    background:var(--green);
+    bottom:-150px;
+    right:-150px;
+}
+
+header{
+    padding:40px 6%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:1px solid var(--border);
+    backdrop-filter:blur(20px);
+    position:sticky;
+    top:0;
+    z-index:50;
+}
+
+.logo{
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.logo-circle{
+    width:18px;
+    height:18px;
+    border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 20px var(--green);
+    animation:pulse 2s infinite;
+}
+
+@keyframes pulse{
+    50%{
+        opacity:0.4;
+        transform:scale(1.3);
+    }
+}
+
+.logo h1{
+    font-size:30px;
+    letter-spacing:8px;
+    font-family:'JetBrains Mono',monospace;
+}
+
+.nav{
+    display:flex;
+    gap:25px;
+    color:#8d8d9f;
+    font-size:14px;
+}
+
+.hero{
+    padding:90px 6%;
+    display:grid;
+    grid-template-columns:1.2fr 1fr;
+    gap:50px;
+    align-items:center;
+}
+
+.hero h2{
+    font-size:70px;
+    line-height:1;
+    margin-bottom:25px;
+}
+
+.hero h2 span{
+    color:var(--purple);
+    text-shadow:0 0 20px var(--purple);
+}
+
+.hero p{
+    max-width:650px;
+    color:#9d9daf;
+    line-height:1.8;
+    font-size:18px;
+}
+
+.tagline{
+    margin-top:25px;
+    display:flex;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+.tag{
+    padding:10px 18px;
+    border:1px solid var(--border);
+    border-radius:999px;
+    background:rgba(255,255,255,0.03);
+    backdrop-filter:blur(10px);
+    font-size:13px;
+}
+
+.archive-panel{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:28px;
+    padding:30px;
+    position:relative;
+    overflow:hidden;
+    backdrop-filter:blur(20px);
+    box-shadow:
+    0 0 50px rgba(180,76,255,0.08),
+    inset 0 0 50px rgba(255,255,255,0.02);
+}
+
+.archive-panel::before{
+    content:"SCANNING";
+    position:absolute;
+    top:15px;
+    right:20px;
+    color:var(--green);
+    font-size:12px;
+    letter-spacing:2px;
+    font-family:'JetBrains Mono',monospace;
+    animation:blink 1s infinite;
+}
+
+@keyframes blink{
+    50%{opacity:0.3;}
+}
+
+textarea{
+    width:100%;
+    height:180px;
+    background:#0d0d14;
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:18px;
+    padding:20px;
+    resize:none;
+    color:white;
+    font-size:15px;
+    font-family:'JetBrains Mono',monospace;
+    margin-top:20px;
+}
+
+textarea:focus{
+    outline:none;
+    border-color:var(--purple);
+    box-shadow:0 0 20px rgba(180,76,255,0.25);
+}
+
+.scan-line{
+    position:absolute;
+    left:0;
+    width:100%;
+    height:4px;
+    background:linear-gradient(90deg,transparent,var(--green),transparent);
+    box-shadow:0 0 20px var(--green);
+    animation:scan 4s linear infinite;
+    opacity:0.5;
+}
+
+@keyframes scan{
+    from{top:-10px;}
+    to{top:100%;}
+}
+
+.generate-btn{
+    width:100%;
+    margin-top:20px;
+    padding:18px;
+    border:none;
+    border-radius:18px;
+    background:linear-gradient(90deg,var(--purple),#7d4cff);
+    color:white;
+    font-weight:700;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.25s;
+    letter-spacing:1px;
+}
+
+.generate-btn:hover{
+    transform:translateY(-3px);
+    box-shadow:0 0 40px rgba(180,76,255,0.4);
+}
+
+.dashboard{
+    padding:0 6% 80px;
+}
+
+.section-title{
+    margin-bottom:25px;
+    font-size:30px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:22px;
+}
+
+.card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:24px;
+    padding:24px;
+    backdrop-filter:blur(20px);
+    position:relative;
+    overflow:hidden;
+}
+
+.card::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(120deg,transparent,rgba(255,255,255,0.03),transparent);
+    transform:translateX(-100%);
+    animation:shine 6s infinite;
+}
+
+@keyframes shine{
+    100%{
+        transform:translateX(100%);
+    }
+}
+
+.card h3{
+    margin-bottom:18px;
+    color:var(--green);
+    font-size:14px;
+    letter-spacing:2px;
+    font-family:'JetBrains Mono',monospace;
+}
+
+.card p{
+    color:#c7c7d8;
+    line-height:1.7;
+    font-size:15px;
+}
+
+.level{
+    margin-top:20px;
+    display:inline-block;
+    padding:10px 16px;
+    border-radius:999px;
+    background:rgba(180,76,255,0.12);
+    border:1px solid rgba(180,76,255,0.3);
+    color:#dfb8ff;
+    font-size:12px;
+    letter-spacing:1px;
+}
+
+.feed{
+    margin-top:70px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:25px;
+}
+
+.feed-box{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:24px;
+    padding:25px;
+    height:400px;
+    overflow:hidden;
+    position:relative;
+}
+
+.feed-box h3{
+    margin-bottom:18px;
+    color:var(--purple);
+}
+
+.feed-content{
+    height:100%;
+    overflow:auto;
+    padding-right:10px;
+}
+
+.feed-content::-webkit-scrollbar{
+    width:4px;
+}
+
+.feed-content::-webkit-scrollbar-thumb{
+    background:var(--purple);
+}
+
+.log{
+    margin-bottom:15px;
+    padding:14px;
+    background:rgba(255,255,255,0.03);
+    border-radius:14px;
+    border-left:3px solid var(--green);
+    font-size:14px;
+    color:#bcbccc;
+    animation:fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn{
+    from{
+        opacity:0;
+        transform:translateY(10px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.timeline-meter{
+    margin-top:20px;
+}
+
+.meter{
+    height:18px;
+    border-radius:999px;
+    background:#0e0e16;
+    overflow:hidden;
+    border:1px solid var(--border);
+}
+
+.meter-fill{
+    width:72%;
+    height:100%;
+    background:linear-gradient(90deg,var(--green),var(--purple));
+    animation:flicker 2s infinite;
+}
+
+@keyframes flicker{
+    50%{
+        filter:brightness(1.3);
+    }
+}
+
+.tokenomics{
+    padding:80px 6%;
+}
+
+.token-list{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+}
+
+.token-item{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:25px;
+}
+
+.token-item strong{
+    display:block;
+    font-size:32px;
+    margin-bottom:10px;
+    color:var(--green);
+}
+
+.roadmap{
+    padding:0 6% 100px;
+}
+
+.phase{
+    padding:30px;
+    border-left:2px solid rgba(180,76,255,0.4);
+    margin-bottom:20px;
+    background:rgba(255,255,255,0.02);
+    border-radius:0 18px 18px 0;
+}
+
+.phase h4{
+    margin-bottom:10px;
+    color:var(--purple);
+}
+
+.footer{
+    padding:40px 6%;
+    border-top:1px solid var(--border);
+    color:#7f7f92;
+    font-size:13px;
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:15px;
+}
+
+.classified{
+    color:var(--danger);
+    animation:blink 1s infinite;
+}
+
+@media(max-width:900px){
+
+.hero{
+    grid-template-columns:1fr;
+}
+
+.hero h2{
+    font-size:50px;
+}
+
+.feed{
+    grid-template-columns:1fr;
+}
+
+}
+</style>
+</head>
+
+<body>
+
+<div class="glow glow1"></div>
+<div class="glow glow2"></div>
+
+<header>
+    <div class="logo">
+        <div class="logo-circle"></div>
+        <h1>LORE</h1>
+    </div>
+
+    <div class="nav">
+        <span>ARCHIVE</span>
+        <span>INCIDENTS</span>
+        <span>DATABASE</span>
+        <span>REDACTED</span>
+    </div>
+</header>
+
+<section class="hero">
+
+<div>
+    <h2>
+        THE INTERNET NEVER <span>FORGETS</span>
+    </h2>
+
+    <p>
+        LORE is an experimental archive intelligence protocol that reconstructs hidden mythology behind usernames, wallets, memes, contracts, and digital entities across unstable internet timelines.
+    </p>
+
+    <div class="tagline">
+        <div class="tag">FORBIDDEN ARCHIVES</div>
+        <div class="tag">REALITY INSTABILITY</div>
+        <div class="tag">SOLANA PROTOCOL</div>
+        <div class="tag">TIMELINE CORRUPTION</div>
+    </div>
+</div>
+
+<div class="archive-panel">
+    <div class="scan-line"></div>
+
+    <h3>ARCHIVE SCANNER</h3>
+
+    <textarea id="inputData" placeholder="Paste wallet address, meme, username, contract, tweet, image URL, random text..."></textarea>
+
+    <button class="generate-btn" onclick="generateLore()">
+        GENERATE LORE
+    </button>
+</div>
+
+</section>
+
+<section class="dashboard">
+
+<h2 class="section-title">LORE ANALYSIS</h2>
+
+<div class="grid">
+
+<div class="card">
+    <h3>ORIGIN TIMELINE</h3>
+    <p id="origin">
+        Awaiting archive scan...
+    </p>
+</div>
+
+<div class="card">
+    <h3>THREAT LEVEL</h3>
+    <p id="threat">
+        Awaiting archive scan...
+    </p>
+</div>
+
+<div class="card">
+    <h3>CONSPIRACY CONNECTIONS</h3>
+    <p id="connections">
+        Awaiting archive scan...
+    </p>
+</div>
+
+<div class="card">
+    <h3>REALITY DISTORTION</h3>
+    <p id="distortion">
+        Awaiting archive scan...
+    </p>
+</div>
+
+<div class="card">
+    <h3>FORBIDDEN KNOWLEDGE SCORE</h3>
+    <p id="knowledge">
+        Awaiting archive scan...
+    </p>
+</div>
+
+<div class="card">
+    <h3>ARCHIVE CLASSIFICATION</h3>
+    <p id="classification">
+        Awaiting archive scan...
+    </p>
+    <div class="level" id="levelTag">UNSCANNED</div>
+</div>
+
+</div>
+
+<div class="feed">
+
+<div class="feed-box">
+    <h3>LIVE ARCHIVE FEED</h3>
+
+    <div class="feed-content" id="liveFeed">
+
+        <div class="log">
+            [ARCHIVED] Meme anomaly rediscovered in deleted Solana forums.
+        </div>
+
+        <div class="log">
+            [WARNING] Timeline corruption exceeded safe threshold.
+        </div>
+
+        <div class="log">
+            [REDACTED] Entity appeared before first indexed mention.
+        </div>
+
+    </div>
+</div>
+
+<div class="feed-box">
+    <h3>TIMELINE INSTABILITY</h3>
+
+    <div class="timeline-meter">
+        <div class="meter">
+            <div class="meter-fill" id="meterFill"></div>
+        </div>
+    </div>
+
+    <div style="margin-top:25px; line-height:1.9; color:#b9b9ca;" id="instabilityText">
+        Archive protocol operational.<br>
+        Quantum meme contamination stable.<br>
+        No cross-timeline leaks detected.
+    </div>
+
+    <div style="margin-top:30px;">
+        <div class="log classified">
+            CLASSIFIED DOCUMENT 7A UNSEALED
+        </div>
+
+        <div class="log">
+            Multiple entities detected inside abandoned internet sectors.
+        </div>
+
+        <div class="log">
+            Hidden cultural artifacts linked to pre-launch timelines.
+        </div>
+    </div>
+
+</div>
+
+</div>
+
+</section>
+
+<section class="tokenomics">
+
+<h2 class="section-title">TOKENOMICS</h2>
+
+<div class="token-list">
+
+<div class="token-item">
+    <strong>35%</strong>
+    Archive Reserves
+</div>
+
+<div class="token-item">
+    <strong>25%</strong>
+    Lost Records
+</div>
+
+<div class="token-item">
+    <strong>15%</strong>
+    Timeline Maintenance
+</div>
+
+<div class="token-item">
+    <strong>10%</strong>
+    Conspiracy Propagation
+</div>
+
+<div class="token-item">
+    <strong>10%</strong>
+    Classified Development
+</div>
+
+<div class="token-item">
+    <strong>5%</strong>
+    Unknown Origin
+</div>
+
+</div>
+
+</section>
+
+<section class="roadmap">
+
+<h2 class="section-title">ROADMAP</h2>
+
+<div class="phase">
+    <h4>PHASE 1</h4>
+    <p>Launch archive protocol.</p>
+</div>
+
+<div class="phase">
+    <h4>PHASE 2</h4>
+    <p>Discover lost internet entities.</p>
+</div>
+
+<div class="phase">
+    <h4>PHASE 3</h4>
+    <p>Timeline corruption event.</p>
+</div>
+
+<div class="phase">
+    <h4>PHASE 4</h4>
+    <p>Reality archive expansion.</p>
+</div>
+
+</section>
+
+<footer class="footer">
+    <span>LORE ARCHIVE SYSTEM v9.28</span>
+    <span>UNAUTHORIZED ACCESS PROHIBITED</span>
+</footer>
+
+<script>
+
+const originLines = [
+"First appeared during the 2028 meme collapse.",
+"Detected in archived forums before public creation.",
+"Recovered from deleted Solana metadata sectors.",
+"Linked to abandoned timeline mirrors.",
+"Appeared simultaneously across multiple meme ecosystems.",
+"Originally hidden inside corrupted internet archives."
+];
+
+const threatLines = [
+"Government classification elevated to unstable.",
+"Capable of long-term cultural contamination.",
+"Reality distortion probability exceeds acceptable thresholds.",
+"Entity should not exist within current timeline stability.",
+"Archive corruption spreading through adjacent meme sectors.",
+"Digital mythogenesis accelerating."
+];
+
+const connectionLines = [
+"Connected to three deleted internet events.",
+"Linked to an unindexed meme propagation ring.",
+"Referenced by anonymous archive operators.",
+"Cross-linked with forgotten token launches.",
+"Detected inside hidden terminal leak forums.",
+"Shares signatures with lost conspiracy datasets."
+];
+
+const distortionLines = [
+"Chronological instability detected.",
+"Localized meme hallucinations reported.",
+"Archive ghosts attached to metadata signature.",
+"Entity exhibits recursive internet behavior.",
+"Timeline desync probability rising.",
+"Signal contamination spreading across channels."
+];
+
+const knowledgeLines = [
+"Forbidden Knowledge Score: 94/100",
+"Forbidden Knowledge Score: 67/100",
+"Forbidden Knowledge Score: 88/100",
+"Forbidden Knowledge Score: 72/100",
+"Forbidden Knowledge Score: 99/100",
+"Forbidden Knowledge Score: 81/100"
+];
+
+const classes = [
+"FORBIDDEN",
+"LOST",
+"ARCHIVED",
+"CORRUPTED",
+"UNSTABLE",
+"MYTHICAL",
+"REDACTED"
+];
+
+function random(arr){
+    return arr[Math.floor(Math.random()*arr.length)];
+}
+
+function generateLore(){
+
+    const input = document.getElementById("inputData").value;
+
+    if(!input.trim()){
+        alert("ARCHIVE INPUT REQUIRED");
+        return;
+    }
+
+    document.getElementById("origin").innerText = random(originLines);
+    document.getElementById("threat").innerText = random(threatLines);
+    document.getElementById("connections").innerText = random(connectionLines);
+    document.getElementById("distortion").innerText = random(distortionLines);
+    document.getElementById("knowledge").innerText = random(knowledgeLines);
+
+    const selectedClass = random(classes);
+
+    document.getElementById("classification").innerText =
+    "Entity classified as " + selectedClass + " by archive consensus.";
+
+    document.getElementById("levelTag").innerText = selectedClass;
+
+    const meter = Math.floor(Math.random()*100);
+
+    document.getElementById("meterFill").style.width = meter + "%";
+
+    document.getElementById("instabilityText").innerHTML = `
+    Timeline instability at ${meter}%<br>
+    Recursive meme signatures detected.<br>
+    Archive continuity partially compromised.
+    `;
+
+    const feed = document.getElementById("liveFeed");
+
+    const log = document.createElement("div");
+    log.className = "log";
+
+    log.innerHTML =
+    "[SCAN COMPLETE] " +
+    input.substring(0,40) +
+    " classified as " +
+    selectedClass +
+    ".";
+
+    feed.prepend(log);
+
+}
+
+setInterval(()=>{
+
+    const feed = document.getElementById("liveFeed");
+
+    const randomLogs = [
+        "Unknown archive entity resurfaced.",
+        "Timeline drift detected in meme sector.",
+        "Lost internet artifact recovered.",
+        "Cultural corruption spreading.",
+        "Forbidden metadata leak confirmed.",
+        "Archived signal intercepted."
+    ];
+
+    const log = document.createElement("div");
+
+    log.className = "log";
+
+    log.innerText =
+    "[LIVE] " + random(randomLogs);
+
+    feed.prepend(log);
+
+    if(feed.children.length > 18){
+        feed.removeChild(feed.lastChild);
+    }
+
+},4000);
+
+</script>
+
+</body>
+</html>
